@@ -34,9 +34,7 @@ class CaliforniaCoreTests(unittest.TestCase):
             self.assertTrue(common["createdAt"].endswith("Z"))
             self.assertEqual(common["createdAt"], common["lastModifiedAt"])
             self.assertIn(common["status"]["value"], {"open", "closed", "forecasted", "custom"})
-            self.assertEqual(
-                common["customFields"]["caSourceRecord"]["value"], row
-            )
+            self.assertEqual(common["customFields"]["caSourceRecord"]["value"], row)
 
     def test_missing_identity_or_timestamp_is_rejected(self):
         with self.assertRaisesRegex(ValueError, "PortalID"):

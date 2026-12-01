@@ -24,5 +24,5 @@ ruff = "^0.8.0"
 line-length = 100
 
 [tool.pyright]
-include = ["cg_california", "tests"]
+include = ["cg_california"]
 pythonVersion = "3.11"

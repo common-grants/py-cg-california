@@ -38,11 +38,24 @@ print(result.result.model_dump(by_alias=True, mode="json"))
 - `PortalID` becomes a deterministic CommonGrants UUID and `caPortalId`.
 - `Title`, `Description`/`Purpose`, `Status`, `GrantURL`, and `LastUpdated`
   populate CommonGrants core fields.
+- `EstAvailFunds` maps to `funding.totalAmountAvailable` and `EstAmounts` to
+  `funding.minAwardAmount` / `maxAwardAmount`. Only complete, unambiguous USD
+  amounts are parsed (`$2 million`, `Between $50 and $75`, `Up to $500`);
+  anything else (`Varies`) is left unparsed and kept in `caSourceRecord`.
+- `OpenDate` / `ApplicationDeadline` map to `keyDates.postDate` / `closeDate`;
+  `AwardPeriod` and `ExpAwardDate` map to `keyDates.otherDates`.
+- `ApplicantType` (semicolon-delimited) maps to `acceptedApplicantTypes`:
+  `Individual` and `Tribal Government` use standard values, everything else is
+  `custom` with the original label preserved.
 - `AgencyDept` and `Categories` populate typed custom fields.
 - Every remaining California field is retained in `caSourceRecord`; none is
-  silently dropped. The source's free-form award period, expected award date,
-  matching-funds notes, funding method, applicant notes, geography, contact
-  string, and statistics do not have fully lossless CommonGrants core slots.
+  silently dropped. Matching-funds, funding method/source, applicant notes,
+  geography, contact string, and statistics do not yet have CommonGrants
+  mappings in this package.
+- `to_common` / `from_common` return failures as `TransformError` entries in
+  `errors` rather than raising. On reverse conversion, a value is written back
+  to its source column only if a consumer changed it; edits that California's
+  format cannot encode (for example a non-USD amount) are returned as errors.
 - California's search service is outside this package; typed `agency`,
   `categories`, and `applicantType` filters are declared for integrations that
   expose equivalent search parameters.

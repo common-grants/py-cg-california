@@ -26,9 +26,7 @@ class CaliforniaPluginTests(unittest.TestCase):
 
     def test_custom_fields_are_declared(self):
         declared = set(ca_grants.schemas.Opportunity.custom_fields)
-        self.assertEqual(
-            declared, {"ca_portal_id", "ca_source_record", "agency", "ca_categories"}
-        )
+        self.assertEqual(declared, {"ca_portal_id", "ca_source_record", "agency", "ca_categories"})
 
 
 if __name__ == "__main__":
