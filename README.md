@@ -23,12 +23,26 @@ ruff check .
 pyright
 ```
 
+## Install
+
+Until the package is on PyPI, install it from GitHub:
+
+```bash
+pip install git+https://github.com/common-grants/py-cg-california.git
+```
+
 ## Usage
 
-```python
-from cg_california.plugin import ca_grants
+Run from a clone to convert the first sample record:
 
-result = ca_grants.schemas.Opportunity.to_common(california_record)
+```python
+import json
+from pathlib import Path
+
+from cg_california import ca_grants
+
+records = json.loads(Path("fixtures/public-sanitized.json").read_text(encoding="utf-8"))
+result = ca_grants.schemas.Opportunity.to_common(records[0])
 assert not result.errors
 print(result.result.model_dump(by_alias=True, mode="json"))
 ```

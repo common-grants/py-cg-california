@@ -284,6 +284,15 @@ def from_common_dict(opportunity: Mapping[str, Any]) -> dict[str, Any]:
     source = opportunity.get("source")
     if isinstance(source, str) and source != _normalized_url(_text(raw.get("GrantURL"))):
         raw["GrantURL"] = source
+    modified = _text(opportunity.get("lastModifiedAt"))
+    if modified and modified != _iso_timestamp(raw.get("LastUpdated")):
+        raw["LastUpdated"] = modified.removesuffix("Z")
+    agency = _text(((custom_fields.get("agency") or {}).get("value") or {}).get("name"))
+    if agency != _text(raw.get("AgencyDept")):
+        raw["AgencyDept"] = agency
+    categories = list((custom_fields.get("caCategories") or {}).get("value") or [])
+    if categories != [c.strip() for c in _text(raw.get("Categories")).split(";") if c.strip()]:
+        raw["Categories"] = "; ".join(categories)
     _write_back_funding(raw, opportunity.get("funding"))
     _write_back_dates(raw, opportunity.get("keyDates"))
     _write_back_applicant_types(raw, opportunity.get("acceptedApplicantTypes"))

@@ -93,14 +93,30 @@ class MappingTests(unittest.TestCase):
         common.funding.min_award_amount.amount = "55.00"
         common.key_dates.post_date.date = common.key_dates.post_date.date.replace(day=3)
         common.accepted_applicant_types[0].value = ApplicantTypeOptions.government_tribal
+        common.custom_fields.agency.value.name = "Department of Food and Agriculture"
+        common.custom_fields.ca_categories.value = ["Agriculture", "Environment & Water"]
+        common.last_modified_at = common.last_modified_at.replace(
+            year=2026, month=4, day=5, hour=6, minute=7, second=8, microsecond=0
+        )
         out = self.reverse(common)
         self.assertEqual(out.errors, [])
         result = out.result.model_dump(by_alias=True, exclude_none=False)
         self.assertEqual(result["EstAmounts"], "$55.00 to $75.00")
         self.assertEqual(result["OpenDate"], "2026-01-03 08:30:00")
         self.assertEqual(result["ApplicantType"], "Tribal Government")
+        self.assertEqual(result["AgencyDept"], "Department of Food and Agriculture")
+        self.assertEqual(result["Categories"], "Agriculture; Environment & Water")
+        self.assertEqual(result["LastUpdated"], "2026-04-05T06:07:08")
+        edited = {
+            "EstAmounts",
+            "OpenDate",
+            "ApplicantType",
+            "AgencyDept",
+            "Categories",
+            "LastUpdated",
+        }
         for key in row:
-            if key not in {"EstAmounts", "OpenDate", "ApplicantType"}:
+            if key not in edited:
                 self.assertEqual(result[key], row[key], key)
 
     def test_unrepresentable_edit_is_returned_as_error(self):

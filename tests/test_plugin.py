@@ -28,6 +28,12 @@ class CaliforniaPluginTests(unittest.TestCase):
         declared = set(ca_grants.schemas.Opportunity.custom_fields)
         self.assertEqual(declared, {"ca_portal_id", "ca_source_record", "agency", "ca_categories"})
 
+    def test_package_root_exports_plugin_and_is_typed(self):
+        import cg_california
+
+        self.assertIs(cg_california.ca_grants, ca_grants)
+        self.assertTrue((Path(cg_california.__file__).parent / "py.typed").is_file())
+
 
 if __name__ == "__main__":
     unittest.main()
