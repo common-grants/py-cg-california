@@ -62,7 +62,7 @@ class MappingTests(unittest.TestCase):
         dates = common["keyDates"]
         self.assertEqual(dates["postDate"]["date"], "2026-01-02")
         self.assertEqual(dates["postDate"]["time"], "08:30:00")
-        self.assertIsNone(dates["closeDate"]["time"])
+        self.assertNotIn("time", dates["closeDate"])
         self.assertEqual(dates["otherDates"]["awardPeriod"]["details"], "Six months")
         self.assertEqual(
             [t["value"] for t in common["acceptedApplicantTypes"]],
@@ -72,7 +72,7 @@ class MappingTests(unittest.TestCase):
 
     def test_unparseable_funding_is_omitted(self):
         common = to_common_dict(self.row(EstAvailFunds="Varies", EstAmounts="TBD"))
-        self.assertIsNone(common["funding"])
+        self.assertNotIn("funding", common)
 
     def convert(self, **changes):
         row = self.row(**changes)

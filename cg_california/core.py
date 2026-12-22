@@ -237,19 +237,33 @@ def to_common_dict(record: Mapping[str, Any]) -> dict[str, Any]:
             "value": categories,
         }
 
-    return {
-        "id": portal_id_to_uuid(raw["PortalID"]),
-        "title": _text(raw.get("Title")),
-        "description": description,
-        "status": _status_to_common(raw.get("Status")),
-        "source": source,
-        "funding": _funding(raw),
-        "keyDates": _key_dates(raw),
-        "acceptedApplicantTypes": _applicant_types(raw),
-        "customFields": custom_fields,
-        "createdAt": last_modified,
-        "lastModifiedAt": last_modified,
-    }
+    common = _omit_nulls(
+        {
+            "id": portal_id_to_uuid(raw["PortalID"]),
+            "title": _text(raw.get("Title")),
+            "description": description,
+            "status": _status_to_common(raw.get("Status")),
+            "source": source,
+            "funding": _funding(raw),
+            "keyDates": _key_dates(raw),
+            "acceptedApplicantTypes": _applicant_types(raw),
+            "customFields": custom_fields,
+            "createdAt": last_modified,
+            "lastModifiedAt": last_modified,
+        }
+    )
+    # The source record keeps its own nulls so the reverse mapping stays lossless.
+    common["customFields"]["caSourceRecord"]["value"] = raw
+    return common
+
+
+def _omit_nulls(value: Any) -> Any:
+    """Core optional properties may be omitted, but never sent as null."""
+    if isinstance(value, dict):
+        return {k: _omit_nulls(v) for k, v in value.items() if v is not None}
+    if isinstance(value, list):
+        return [_omit_nulls(item) for item in value]
+    return value
 
 
 def from_common_dict(opportunity: Mapping[str, Any]) -> dict[str, Any]:
