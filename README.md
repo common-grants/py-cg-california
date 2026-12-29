@@ -44,7 +44,7 @@ from cg_california import ca_grants
 records = json.loads(Path("fixtures/public-sanitized.json").read_text(encoding="utf-8"))
 result = ca_grants.schemas.Opportunity.to_common(records[0])
 assert not result.errors
-print(result.result.model_dump(by_alias=True, mode="json"))
+print(result.result.model_dump(by_alias=True, mode="json", exclude_unset=True))
 ```
 
 ## Mapping and gaps
